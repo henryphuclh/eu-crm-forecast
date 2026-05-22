@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EU Position vs CRMA 2030 Targets — Current Assessment & Forecast</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2234;
+    --border: #1f2d45;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --srm: #818cf8;
+    --crm: #38bdf8;
+    --zero: #ef4444;
+    --reliable: #34d399;
+    --volatile: #fbbf24;
+    --nodata: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 24px 32px 20px;
+    background: linear-gradient(180deg, #0d1425 0%, var(--bg) 100%);
+  }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .title-block {}
+  .step-label {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.15em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 6px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800;
+    color: #f1f5f9; letter-spacing: -0.02em; line-height: 1.2;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+  /* Methodology note */
+  .method-banner {
+    background: #0f1e35; border: 1px solid #1e3a5f;
+    border-left: 3px solid var(--accent);
+    border-radius: 6px; padding: 12px 16px;
+    margin: 16px 32px 0;
+    font-size: 11px; color: #93c5fd; line-height: 1.7;
+  }
+  .method-banner strong { color: var(--accent); }
+
+  /* Scorecard */
+  .scorecard {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    margin: 20px 32px; border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .score-card {
+    background: var(--surface); padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .score-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .score-target { font-size: 11px; color: var(--accent); }
+  .score-num {
+    font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700;
+    line-height: 1;
+  }
+  .score-sub { font-size: 10px; color: var(--muted); }
+  .status-bar {
+    height: 3px; border-radius: 2px; margin-top: 4px;
+    background: var(--border);
+    position: relative; overflow: hidden;
+  }
+  .status-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 2px; padding: 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0;
+  }
+  .tab {
+    padding: 10px 18px; font-size: 11px; font-weight: 500;
+    cursor: pointer; border: none; background: none;
+    color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Content */
+  .content { padding: 24px 32px; }
+
+  /* Controls */
+  .controls {
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+    margin-bottom: 20px;
+  }
+  .control-group { display: flex; gap: 6px; align-items: center; }
+  .control-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .btn-group { display: flex; gap: 2px; }
+  .btn {
+    padding: 5px 12px; font-size: 11px; font-family: 'DM Mono', monospace;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); border-radius: 4px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { color: var(--text); border-color: var(--accent); }
+  .btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 500; }
+
+  select {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: 5px 10px; font-size: 11px;
+    font-family: 'DM Mono', monospace; border-radius: 4px; cursor: pointer;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 16px; padding: 10px 14px;
+    background: var(--surface2); border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .legend-line { width: 16px; height: 2px; flex-shrink: 0; }
+
+  /* Trend View */
+  #view-trend { display: block; }
+  #view-mineral { display: none; }
+  #view-scorecard { display: none; }
+
+  .trend-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .mineral-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden; transition: border-color 0.2s;
+  }
+  .mineral-card:hover { border-color: var(--accent); }
+  .card-header {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card-name {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    text-transform: capitalize; color: #f1f5f9;
+  }
+  .card-tags { display: flex; gap: 4px; }
+  .tag {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.08em;
+    padding: 2px 6px; border-radius: 3px; text-transform: uppercase;
+  }
+  .tag-srm { background: #312e81; color: var(--srm); border: 1px solid #4338ca; }
+  .tag-crm { background: #0c2340; color: var(--crm); border: 1px solid #1e40af; }
+  .tag-zero { background: #2d1515; color: var(--zero); border: 1px solid #7f1d1d; }
+  .tag-reliable { background: #052e16; color: var(--reliable); border: 1px solid #14532d; }
+  .tag-volatile { background: #2d1f0a; color: var(--yellow); border: 1px solid #78350f; }
+  .tag-nodata { background: #1e293b; color: var(--nodata); border: 1px solid #334155; }
+
+  .card-body { padding: 12px 16px; }
+  .card-chart { height: 120px; margin-bottom: 10px; }
+  .card-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .metric { display: flex; flex-direction: column; gap: 2px; }
+  .metric-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .metric-value { font-size: 13px; font-weight: 500; }
+  .metric-sub { font-size: 9px; color: var(--muted); }
+  .val-green { color: var(--green); }
+  .val-yellow { color: var(--yellow); }
+  .val-red { color: var(--red); }
+  .val-muted { color: var(--muted); }
+  .target-line {
+    font-size: 9px; margin-top: 6px; padding-top: 6px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; color: var(--muted);
+  }
+
+  /* Mineral detail view */
+  .mineral-selector-wrap { margin-bottom: 20px; }
+  .mineral-detail {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .detail-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px;
+  }
+  .detail-title {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--muted); margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-chart { height: 180px; }
+  .ols-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 12px; margin-top: 10px;
+    font-size: 11px;
+  }
+  .ols-row { display: flex; justify-content: space-between; padding: 3px 0; }
+  .ols-key { color: var(--muted); }
+  .ols-val { font-weight: 500; }
+  .limitation-note {
+    background: #1a1a0a; border: 1px solid #3d3700; border-left: 3px solid var(--yellow);
+    border-radius: 6px; padding: 10px 12px; margin-top: 10px;
+    font-size: 11px; color: #fde68a; line-height: 1.6;
+  }
+
+  /* Scorecard view */
+  .sc-table { width: 100%; border-collapse: collapse; }
+  .sc-table th {
+    text-align: left; padding: 10px 14px; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+    border-bottom: 1px solid var(--border); font-weight: 500;
+  }
+  .sc-table td {
+    padding: 9px 14px; border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .sc-table tr:hover td { background: var(--surface2); }
+  .mat-name { font-weight: 500; text-transform: capitalize; color: #f1f5f9; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 10px;
+    font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .pill-pass { background: #052e16; color: var(--green); border: 1px solid #14532d; }
+  .pill-fail { background: #2d1515; color: var(--red); border: 1px solid #7f1d1d; }
+  .pill-warn { background: #2d1f0a; color: var(--yellow); border: 1px solid #78350f; }
+  .pill-na { background: #1e293b; color: var(--muted); border: 1px solid #334155; }
+
+  /* Data limitation section */
+  .limitation-section {
+    margin-top: 24px; padding: 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  .limitation-title {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    color: var(--yellow); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .limitation-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .lim-item { padding: 10px 12px; background: var(--surface2); border-radius: 6px; border: 1px solid var(--border); }
+  .lim-item-title { font-size: 10px; color: var(--yellow); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .lim-item-text { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  .non-crm-note {
+    margin: 0 32px 16px; padding: 10px 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; font-size: 11px; color: var(--muted);
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .non-crm-note .icon { color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+
+  @media (max-width: 768px) {
+    .scorecard { grid-template-columns: repeat(2,1fr); }
+    .mineral-detail { grid-template-columns: 1fr; }
+    .limitation-grid { grid-template-columns: 1fr; }
+    .content { padding: 16px; }
+    .header { padding: 16px; }
+    .method-banner, .scorecard { margin-left: 16px; margin-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="title-block">
+      <div class="step-label">Current Position Assessment & 2030 Forecast</div>
+      <h1>EU vs <span>CRMA 2030</span> Targets</h1>
+      <div class="subtitle">Theil-Sen trend regression + forecast · CRM/SRM only (EC 2023 list) · Sources: Eurostat CEI_GSR020 & EC CRM Assessments 2014–2023</div>
+    </div>
+  </div>
+</div>
+
+<div class="method-banner">
+  <strong>Methodology:</strong>
+  <strong>Extraction &amp; Processing</strong> — Theil-Sen robust trend (median pairwise slopes) on 9 annual observations (2011–2022), forecasted to 2030. Robust to single-year outliers by design.
+  <strong>Recycling &amp; Monopoly</strong> — only 4 observation points available (2014, 2017, 2020, 2023), insufficient for regression. Theil-Sen extrapolation applied as indicative estimate only. See per-chart notes below for full caveats.
+</div>
+
+<!-- Scorecard -->
+<div class="scorecard" id="scorecard-top"></div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('trend')">Trend View</button>
+  <button class="tab" onclick="switchTab('mineral')">Supply Chain Profile</button>
+  <button class="tab" onclick="switchTab('scorecard')">Scorecard Table</button>
+</div>
+
+<!-- TREND VIEW -->
+<div class="content" id="view-trend">
+  <div class="controls">
+    <div class="control-group">
+      <span class="control-label">Target:</span>
+      <div class="btn-group" id="target-btns">
+        <button class="btn active" onclick="setTarget('extraction', this)">Extraction 10%</button>
+        <button class="btn" onclick="setTarget('processing', this)">Processing 40%</button>
+        <button class="btn" onclick="setTarget('recycling', this)">Recycling 25%</button>
+        <button class="btn" onclick="setTarget('monopoly', this)">Monopoly ≤65%</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group average chart -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#f1f5f9" id="trend-chart-title">EU Extraction — Average by Group</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px" id="trend-chart-sub">Average self-sufficiency rate across minerals with available data · Dashed = CRMA target</div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;" id="trend-legend"></div>
+    </div>
+    <div style="height:320px;"><canvas id="trend-main-chart"></canvas></div>
+    <div id="trend-method-note" style="margin-top:12px;font-size:10px;color:var(--muted);padding-top:10px;border-top:1px solid var(--border);"></div>
+  </div>
+
+  <!-- Per-group summary cards -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;" id="group-summary-cards"></div>
+</div>
+
+<!-- SUPPLY CHAIN PROFILE VIEW -->
+<div class="content" id="view-mineral">
+  <div style="margin-bottom:16px;font-size:11px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 14px;">
+    ⚑ Data available for <strong style="color:var(--text)">17 of 34</strong> CRM/SRM per EC 2023 list. Remaining 17 have no comparable time-series from any EU official source. Compliance rates reflect observed data only and may overstate EU position.
+  </div>
+
+  <!-- Group selector -->
+  <div class="controls" style="margin-bottom:16px;">
+    <div class="control-group">
+      <span class="control-label">Group:</span>
+      <div class="btn-group" id="group-btns">
+        <button class="btn active" onclick="setGroup('battery', this)">🔋 Battery</button>
+        <button class="btn" onclick="setGroup('ree', this)">🧲 REE & Magnets</button>
+        <button class="btn" onclick="setGroup('digital', this)">💡 Digital</button>
+        <button class="btn" onclick="setGroup('energy', this)">⚡ Energy & Industrial</button>
+        <button class="btn" onclick="setGroup('pgm', this)">✦ PGM</button>
+        <button class="btn" onclick="setGroup('other', this)">◈ Other</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group info bar -->
+  <div id="group-info-bar" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <div>
+      <div id="group-title" style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#f1f5f9"></div>
+      <div id="group-minerals-list" style="font-size:11px;color:var(--muted);margin-top:3px"></div>
+    </div>
+    <div id="group-mini-scores" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+  </div>
+
+  <!-- 4 target charts -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;" id="group-charts-grid">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;">
+      <div class="detail-title">① Extraction (Target ≥10%) — OLS time trend</div>
+      <div style="height:200px;"><canvas id="gc-extraction"></canvas></div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;">
+      <div class="detail-title">② Processing (Target ≥40%) — OLS time trend</div>
+      <div style="height:200px;"><canvas id="gc-processing"></canvas></div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;">
+      <div class="detail-title">③ Recycling / EOL-RIR (Target ≥25%) — Snapshot · 4 pts · extrapolation only</div>
+      <div style="height:200px;"><canvas id="gc-recycling"></canvas></div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;">
+      <div class="detail-title">④ Main Supplier Share (Target ≤65%) — Snapshot · 4 pts · last value as proxy</div>
+      <div style="height:200px;"><canvas id="gc-monopoly"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCORECARD VIEW -->
+<div class="content" id="view-scorecard">
+  <table class="sc-table" id="sc-table">
+    <thead>
+      <tr>
+        <th>Material</th>
+        <th>Type</th>
+        <th>Extraction vs 10%</th>
+        <th>Processing vs 40%</th>
+        <th>Recycling vs 25%</th>
+        <th>Monopoly ≤65%</th>
+        <th>Main Supplier</th>
+      </tr>
+    </thead>
+    <tbody id="sc-body"></tbody>
+  </table>
+
+  <div class="limitation-section" style="margin-top:24px">
+    <div class="limitation-title">⚠ Data Limitations — Not analytical errors</div>
+    <div class="limitation-grid">
+      <div class="lim-item">
+        <div class="lim-item-title">Missing years 2019–2021</div>
+        <div class="lim-item-text">Eurostat indicator CEI_GSR020 was not updated for these years. Gap reflects EU reporting constraints, not data collection choice.</div>
+      </div>
+      <div class="lim-item">
+        <div class="lim-item-title">Recycling &amp; Monopoly: 4 points only</div>
+        <div class="lim-item-text">EC CRM Assessments published every ~3 years (2014, 2017, 2020, 2023). Annual data not publicly available — limits regression validity.</div>
+      </div>
+      <div class="lim-item">
+        <div class="lim-item-title">Gallium, Germanium, Magnesium, Platinum extraction</div>
+        <div class="lim-item-text">No Eurostat extraction data published — likely for strategic/commercial sensitivity reasons per EC. These materials have processing data only.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  "boron": {"classification":"SRM","extraction":{"type":"zero","current":0,"forecast_2030":0,"r2":1.0,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"processing":{"type":"reliable","slope":2.1739,"r2":0.543,"p_val":0.0234,"current":30,"forecast_2030":35.2,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,30]}},"recycling":{"2023":1,"2020":1,"2017":1,"2014":null},"monopoly":{"2023":48,"2020":42,"2017":38,"2014":38},"main_supplier":"Türkiye"},
+  "cobalt": {"classification":"SRM","extraction":{"type":"volatile","slope":0.3391,"r2":0.034,"p_val":0.6326,"current":19,"forecast_2030":16.9,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[4,11.5,19.2,13.7,15.6,15.3,6.8,2.6,19]}},"processing":{"type":"volatile","slope":4.3576,"r2":0.316,"p_val":0.1155,"current":99,"forecast_2030":95.9,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[25.2,27.5,33.8,26,26.2,28.3,13.5,8.5,99]}},"recycling":{"2023":22,"2020":22,"2017":0,"2014":null},"monopoly":{"2023":63,"2020":59,"2017":64,"2014":56},"main_supplier":"DRC"},
+  "copper": {"classification":"SRM","extraction":{"type":"volatile","slope":-0.1514,"r2":0.025,"p_val":0.6863,"current":52,"forecast_2030":55.9,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[57.4,57.3,58.4,55.6,57.5,62.1,60.7,62.3,52]}},"processing":{"type":"volatile","slope":-0.4971,"r2":0.226,"p_val":0.1955,"current":83,"forecast_2030":76.6,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[82.9,90.3,88.4,84.9,82.3,78.7,82,82.1,83]}},"recycling":{"2023":55,"2020":17,"2017":55,"2014":null},"monopoly":{"2023":28,"2020":null,"2017":null,"2014":null},"main_supplier":"Chile"},
+  "dysprosium": {"classification":"CRM","extraction":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"processing":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"recycling":{"2023":1,"2020":0,"2017":0,"2014":null},"monopoly":{"2023":100,"2020":86,"2017":95,"2014":null},"main_supplier":"China"},
+  "europium": {"classification":"CRM","extraction":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"processing":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"recycling":{"2023":1,"2020":38,"2017":38,"2014":null},"monopoly":{"2023":100,"2020":86,"2017":95,"2014":null},"main_supplier":"China"},
+  "fluorspar": {"classification":"CRM","extraction":{"type":"volatile","slope":0.9638,"r2":0.254,"p_val":0.1661,"current":40,"forecast_2030":47,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[23,28.2,31.3,37.4,43.7,29.7,33.6,29,40]}},"processing":{"type":"volatile","slope":0,"r2":null,"p_val":null,"current":100,"forecast_2030":100,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018],"values":[100,100,100,100,100,100,100,100]}},"recycling":{"2023":1,"2020":1,"2017":1,"2014":null},"monopoly":{"2023":56,"2020":65,"2017":64,"2014":56},"main_supplier":"China"},
+  "gallium": {"classification":"SRM","extraction":{"type":"no_data","current":null,"forecast_2030":null,"series":{"years":[],"values":[]}},"processing":{"type":"reliable","slope":-11.5435,"r2":0.754,"p_val":0.0024,"current":2,"forecast_2030":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[100,100,100,56.1,30.2,14.3,0,0,2]}},"recycling":{"2023":0,"2020":0,"2017":0,"2014":null},"monopoly":{"2023":94,"2020":80,"2017":73,"2014":69},"main_supplier":"China"},
+  "germanium": {"classification":"SRM","extraction":{"type":"no_data","current":null,"forecast_2030":null,"series":{"years":[],"values":[]}},"processing":{"type":"volatile","slope":-2.5953,"r2":0.062,"p_val":0.5183,"current":58,"forecast_2030":3.3,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[36.5,57,51.8,100,69.2,0,0,0,58]}},"recycling":{"2023":2,"2020":2,"2017":2,"2014":null},"monopoly":{"2023":83,"2020":80,"2017":67,"2014":59},"main_supplier":"China"},
+  "lithium": {"classification":"SRM","extraction":{"type":"volatile","slope":1.038,"r2":0.29,"p_val":0.1346,"current":19,"forecast_2030":31,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[16.1,11.2,13.3,9.1,9.7,14.1,19.6,30.1,19]}},"processing":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"recycling":{"2023":0,"2020":0,"2017":0,"2014":null},"monopoly":{"2023":53,"2020":44,"2017":null,"2014":null},"main_supplier":"Australia"},
+  "magnesium": {"classification":"SRM","extraction":{"type":"no_data","current":null,"forecast_2030":null,"series":{"years":[],"values":[]}},"processing":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"recycling":{"2023":13,"2020":13,"2017":9,"2014":null},"monopoly":{"2023":91,"2020":89,"2017":87,"2014":86},"main_supplier":"China"},
+  "natural graphite": {"classification":"SRM","extraction":{"type":"volatile","slope":0.0058,"r2":0.005,"p_val":0.862,"current":1,"forecast_2030":0.9,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0.9,0.5,0.7,0.8,1.3,0.9,0.7,0.3,1]}},"processing":{"type":"no_data","current":null,"forecast_2030":null,"series":{"years":[],"values":[]}},"recycling":{"2023":3,"2020":3,"2017":3,"2014":null},"monopoly":{"2023":67,"2020":69,"2017":69,"2014":69},"main_supplier":"China"},
+  "neodymium": {"classification":"CRM","extraction":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"processing":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"recycling":{"2023":1,"2020":1,"2017":1,"2014":null},"monopoly":{"2023":85,"2020":86,"2017":95,"2014":null},"main_supplier":"China"},
+  "phosphorus": {"classification":"SRM","extraction":{"type":"no_data","current":null,"forecast_2030":null,"series":{"years":[],"values":[]}},"processing":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"recycling":{"2023":0,"2020":0,"2017":0,"2014":null},"monopoly":{"2023":74,"2020":74,"2017":58,"2014":null},"main_supplier":"China"},
+  "platinum": {"classification":"SRM","extraction":{"type":"no_data","current":null,"forecast_2030":null,"series":{"years":[],"values":[]}},"processing":{"type":"volatile","slope":0.2674,"r2":0.085,"p_val":0.4478,"current":3.9,"forecast_2030":7.2,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0.6,1,10.6,3.1,2.8,3.5,3.9,3.9]}},"recycling":{"2023":12,"2020":25,"2017":11,"2014":null},"monopoly":{"2023":71,"2020":71,"2017":70,"2014":null},"main_supplier":"S. Africa"},
+  "tantalum": {"classification":"SRM","extraction":{"type":"reliable","slope":0.0725,"r2":0.543,"p_val":0.0234,"current":1,"forecast_2030":1.2,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,1]}},"processing":{"type":"no_data","current":null,"forecast_2030":null,"series":{"years":[],"values":[]}},"recycling":{"2023":1,"2020":0,"2017":1,"2014":null},"monopoly":{"2023":35,"2020":33,"2017":31,"2014":null},"main_supplier":"DRC"},
+  "vanadium": {"classification":"SRM","extraction":{"type":"no_data","current":null,"forecast_2030":null,"series":{"years":[],"values":[]}},"processing":{"type":"reliable","slope":-4.2772,"r2":0.669,"p_val":0.0071,"current":0,"forecast_2030":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[60.2,53.7,49.9,52.6,47.9,52.9,50.9,48.3,0]}},"recycling":{"2023":6,"2020":2,"2017":44,"2014":null},"monopoly":{"2023":62,"2020":39,"2017":53,"2014":null},"main_supplier":"China"},
+  "yttrium": {"classification":"CRM","extraction":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"processing":{"type":"zero","current":0,"forecast_2030":0,"r2":1,"p_val":0,"slope":0,"series":{"years":[2011,2012,2013,2014,2015,2016,2017,2018,2022],"values":[0,0,0,0,0,0,0,0,0]}},"recycling":{"2023":1,"2020":31,"2017":31,"2014":null},"monopoly":{"2023":100,"2020":86,"2017":95,"2014":null},"main_supplier":"China"}
+};
+
+const TARGETS = { extraction: 10, processing: 40, recycling: 25, monopoly: 65 };
+const COLORS = { reliable: '#34d399', volatile: '#fbbf24', zero: '#ef4444', no_data: '#475569' };
+let currentTarget = 'extraction';
+let currentFilter = 'all';
+const chartRefs = {};
+
+function typeColor(t) { return COLORS[t] || COLORS.no_data; }
+
+function trendTagHTML(type) {
+  const map = {
+    reliable: ['tag-reliable','Reliable'],
+    volatile: ['tag-volatile','Volatile'],
+    zero: ['tag-zero','Zero'],
+    no_data: ['tag-nodata','No Data']
+  };
+  const [cls,label] = map[type] || map.no_data;
+  return `<span class="tag ${cls}">${label}</span>`;
+}
+
+function getMetric(mineral, target) {
+  const d = DATA[mineral];
+  if (target === 'extraction') return d.extraction;
+  if (target === 'processing') return d.processing;
+  if (target === 'recycling') {
+    const pts = d.recycling;
+    const vals = Object.entries(pts).filter(([k,v])=>v!==null).sort((a,b)=>a[0]-b[0]);
+    if (!vals.length) return {type:'no_data', current:null};
+    const last = vals[vals.length-1];
+    return {type:'snapshot', current:parseFloat(last[1]), year:last[0]};
+  }
+  if (target === 'monopoly') {
+    const pts = d.monopoly;
+    const vals = Object.entries(pts).filter(([k,v])=>v!==null).sort((a,b)=>a[0]-b[0]);
+    if (!vals.length) return {type:'no_data', current:null};
+    const last = vals[vals.length-1];
+    return {type:'snapshot', current:parseFloat(last[1]), year:last[0]};
+  }
+}
+
+function getStatus(val, target, isMonopoly) {
+  if (val === null) return 'na';
+  if (isMonopoly) return val <= target ? 'pass' : 'fail';
+  return val >= target ? 'pass' : (val >= target * 0.5 ? 'warn' : 'fail');
+}
+
+// Compute scorecard
+function buildScorecard() {
+  const minerals = Object.keys(DATA);
+  const TOTAL = minerals.length; // fixed denominator = 17 for all targets
+  const targets = ['extraction','processing','recycling','monopoly'];
+  const labels = ['Extraction ≥10%','Processing ≥40%','Recycling ≥25%','Monopoly ≤65%'];
+  const targetVals = [10,40,25,65];
+  const isMonopoly = [false,false,false,true];
+
+  const el = document.getElementById('scorecard-top');
+  el.innerHTML = targets.map((t,i) => {
+    let pass=0;
+    minerals.forEach(m => {
+      const met = getMetric(m,t);
+      // no data or zero = not passing
+      if (met && met.current !== null && met.current !== undefined) {
+        const s = getStatus(met.current, targetVals[i], isMonopoly[i]);
+        if (s==='pass') pass++;
+      }
+      // met.current === null → counts as fail in denominator (no data = not compliant)
+    });
+    const pct = Math.round(pass/TOTAL*100);
+    const color = pct >= 60 ? 'var(--green)' : pct >= 30 ? 'var(--yellow)' : 'var(--red)';
+    return `<div class="score-card">
+      <div class="score-label">${labels[i]}</div>
+      <div class="score-target">Target: ${isMonopoly[i]?'≤':'≥'}${targetVals[i]}%</div>
+      <div class="score-num" style="color:${color}">${pct}%</div>
+      <div class="score-sub">compliance (${pass}/${TOTAL} minerals)</div>
+      <div class="status-bar"><div class="status-fill" style="width:${pct}%;background:${color}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── Trend view: group average chart ──────────────────────────────────────
+let mainChart = null;
+
+const GROUP_COLORS = {
+  'All CRM/SRM': '#38bdf8',
+  'SRM': '#818cf8',
+  'CRM': '#34d399'
+};
+
+const ALL_YEARS_EXT  = [2011,2012,2013,2014,2015,2016,2017,2018,2022];
+const SNAP_YEARS     = [2014,2017,2020,2023];
+
+function computeGroupAverage(minerals, target) {
+  if (target === 'extraction' || target === 'processing') {
+    return ALL_YEARS_EXT.map(yr => {
+      const vals = minerals.map(m => {
+        const series = DATA[m][target].series;
+        if (!series || !series.years.length) return null;
+        const pos = series.years.indexOf(yr);
+        return pos >= 0 ? series.values[pos] : null;
+      }).filter(v => v !== null);
+      return vals.length ? parseFloat((vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)) : null;
+    });
+  }
+  return SNAP_YEARS.map(yr => {
+    const vals = minerals.map(m => {
+      const pts = DATA[m][target];
+      const v = pts[yr];
+      return (v !== null && v !== undefined) ? v : null;
+    }).filter(v => v !== null);
+    return vals.length ? parseFloat((vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)) : null;
+  });
+}
+
+// Theil-Sen estimator — robust to outliers
+function theilSen(xs, ys) {
+  const pairs = xs.map((x,i) => [x, ys[i]]).filter(p => p[1] !== null);
+  if (pairs.length < 2) return null;
+  const slopes = [];
+  for (let i = 0; i < pairs.length; i++)
+    for (let j = i+1; j < pairs.length; j++) {
+      const dx = pairs[j][0] - pairs[i][0];
+      if (dx !== 0) slopes.push((pairs[j][1] - pairs[i][1]) / dx);
+    }
+  slopes.sort((a,b) => a-b);
+  const slope = slopes[Math.floor(slopes.length/2)];
+  const intercepts = pairs.map(p => p[1] - slope * p[0]);
+  intercepts.sort((a,b) => a-b);
+  const intercept = intercepts[Math.floor(intercepts.length/2)];
+  return { slope: parseFloat(slope.toFixed(4)), intercept: parseFloat(intercept.toFixed(2)) };
+}
+
+const FORECAST_YEARS = [2023,2024,2025,2026,2027,2028,2029,2030];
+
+function renderTrend() {
+  if (mainChart) { mainChart.destroy(); mainChart = null; }
+
+  const isSnapTarget = (currentTarget === 'recycling' || currentTarget === 'monopoly');
+  const isMonopoly   = currentTarget === 'monopoly';
+  const targetVal    = TARGETS[currentTarget];
+
+  const groups = {
+    'All CRM/SRM': Object.keys(DATA),
+    'SRM': Object.keys(DATA).filter(m => DATA[m].classification === 'SRM'),
+    'CRM': Object.keys(DATA).filter(m => DATA[m].classification === 'CRM')
+  };
+
+  const datasets = [];
+
+  if (!isSnapTarget) {
+    const xLabels = [...ALL_YEARS_EXT, ...FORECAST_YEARS];
+    Object.entries(groups).forEach(([name, minerals]) => {
+      const col = GROUP_COLORS[name];
+      const histAvg = computeGroupAverage(minerals, currentTarget);
+      const pairs = ALL_YEARS_EXT.map((y,i) => [y, histAvg[i]]).filter(p => p[1] !== null);
+      const ts = theilSen(pairs.map(p=>p[0]), pairs.map(p=>p[1]));
+      // Historical line
+      datasets.push({
+        label: name,
+        data: [...histAvg, ...FORECAST_YEARS.map(()=>null)],
+        borderColor: col, backgroundColor: col+'18',
+        borderWidth: name==='All CRM/SRM'?2.5:1.5,
+        pointRadius: xLabels.map(y=>ALL_YEARS_EXT.includes(y)?4:0),
+        pointBackgroundColor: col, fill: false, tension: 0.3,
+        borderDash: name==='CRM'?[4,3]:[], spanGaps: false
+      });
+      // Forecast line
+      if (ts) datasets.push({
+        label: name+' (forecast)',
+        data: [...ALL_YEARS_EXT.map(()=>null), ...FORECAST_YEARS.map(y=>Math.min(100,Math.max(0,parseFloat((ts.intercept+ts.slope*y).toFixed(1)))))],
+        borderColor: col+'aa', backgroundColor: col+'08',
+        borderWidth: name==='All CRM/SRM'?2:1.2,
+        pointRadius: xLabels.map(y=>y===2030?5:0),
+        pointStyle: 'triangle', pointBackgroundColor: col+'aa',
+        fill: false, tension: 0, borderDash: [5,4], spanGaps: false
+      });
+    });
+    // Target line
+    datasets.push({ label: 'CRMA Target', data: xLabels.map(()=>targetVal), borderColor:'#ef444499', borderWidth:1.5, borderDash:[6,4], pointRadius:0, fill:false, tension:0 });
+
+    const canvas = document.getElementById('trend-main-chart');
+    mainChart = new Chart(canvas.getContext('2d'), {
+      type: 'line',
+      data: { labels: xLabels, datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: {duration:500},
+        plugins: {
+          legend: {display:false},
+          tooltip: { filter: item=>!item.dataset.label.startsWith('_'),
+            callbacks: { label: ctx => { const isFc=ctx.dataset.label.includes('forecast'); return ` ${ctx.dataset.label}: ${ctx.parsed.y!==null?ctx.parsed.y.toFixed(1)+'%':'N/A'}${isFc?' (est.)':''}`; } } }
+        },
+        scales: {
+          x: { grid:{color:'#1f2d45'}, ticks:{color: ctx=>FORECAST_YEARS.includes(parseInt(ctx.tick.label))?'#38bdf877':'#475569', font:{size:10,family:'DM Mono'}} },
+          y: { grid:{color:'#1f2d45'}, ticks:{color:'#475569',font:{size:10,family:'DM Mono'},callback:v=>v+'%'}, min:0,
+               title:{display:true,text:'% of EU demand',color:'#475569',font:{size:10,family:'DM Mono'}} }
+        }
+      }
+    });
+
+  } else {
+    const histLabels = SNAP_YEARS.map(String);
+    const allLabels = [...histLabels, '2030 est.'];
+    Object.entries(groups).forEach(([name, minerals]) => {
+      const col = GROUP_COLORS[name];
+      const snapAvg = computeGroupAverage(minerals, currentTarget);
+      const validPairs = SNAP_YEARS.map((y,i)=>[y,snapAvg[i]]).filter(p=>p[1]!==null);
+      const ts = theilSen(validPairs.map(p=>p[0]), validPairs.map(p=>p[1]));
+      const est2030 = ts ? Math.min(100,Math.max(0,parseFloat((ts.intercept+ts.slope*2030).toFixed(1)))) : null;
+      datasets.push({ label:name, data:[...snapAvg,null], backgroundColor:[...snapAvg.map(()=>col+'99'),'transparent'], borderWidth:0, type:'bar' });
+      if (est2030!==null) datasets.push({ label:name+' (2030 est.)', data:[...SNAP_YEARS.map(()=>null),est2030], backgroundColor:col+'44', borderColor:col, borderWidth:2, type:'bar' });
+    });
+    datasets.push({ label:'CRMA Target', data:allLabels.map(()=>targetVal), borderColor:'#ef444499', borderWidth:1.5, borderDash:[6,4], pointRadius:0, fill:false, type:'line' });
+
+    const canvas = document.getElementById('trend-main-chart');
+    mainChart = new Chart(canvas.getContext('2d'), {
+      type: 'bar', data: { labels: allLabels, datasets },
+      options: {
+        responsive:true, maintainAspectRatio:false, animation:{duration:500},
+        plugins: { legend:{display:false}, tooltip:{callbacks:{label:ctx=>{ const isFc=ctx.dataset.label.includes('est.'); return ` ${ctx.dataset.label}: ${ctx.parsed.y!==null?ctx.parsed.y.toFixed(1)+'%':''}${isFc?' ← Theil-Sen extrap.':''}`; }}} },
+        scales: {
+          x: { grid:{color:'#1f2d45'}, ticks:{color:ctx=>ctx.tick.label==='2030 est.'?'#38bdf888':'#475569',font:{size:10,family:'DM Mono'}} },
+          y: { grid:{color:'#1f2d45'}, ticks:{color:'#475569',font:{size:10,family:'DM Mono'},callback:v=>v+'%'}, min:0, max:isMonopoly?110:undefined,
+               title:{display:true,text:'% of EU demand',color:'#475569',font:{size:10,family:'DM Mono'}} }
+        }
+      }
+    });
+  }
+
+  // Titles
+  const titles = {
+    extraction: ['EU Extraction — Group Average + Forecast to 2030','Solid = observed · Dashed = Theil-Sen forecast · ▲ = 2030 estimate'],
+    processing: ['EU Processing — Group Average + Forecast to 2030','Solid = observed · Dashed = Theil-Sen forecast · ▲ = 2030 estimate'],
+    recycling:  ['EU Recycling (EOL-RIR) — Snapshots + 2030 Estimate','Solid bars = observed · Faded bar = Theil-Sen extrapolation to 2030'],
+    monopoly:   ['Main Supplier Share — Snapshots + 2030 Estimate','Solid bars = observed · Faded bar = Theil-Sen extrapolation to 2030']
+  };
+  document.getElementById('trend-chart-title').textContent = titles[currentTarget][0];
+  document.getElementById('trend-chart-sub').textContent   = titles[currentTarget][1];
+
+  // Methodology notes
+  const methodNotes = {
+    extraction: `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px">
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #38bdf8;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#38bdf8;margin-bottom:4px">Forecast method</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6"><strong style="color:#e2e8f0">Theil-Sen estimator</strong> used instead of OLS. Takes the median of all pairwise slopes — robust to outlier years (e.g. 2022 drop) that would skew a standard regression line.</div>
+      </div>
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #fbbf24;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#fbbf24;margin-bottom:4px">Outlier handling</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6">Year 2022 shows anomalous drops for several minerals (cobalt, vanadium). Theil-Sen down-weights these by design — the median slope is not pulled by extreme single-year movements.</div>
+      </div>
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #94a3b8;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#94a3b8;margin-bottom:4px">Forecast uncertainty</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6">Dashed lines assume current structural trend continues linearly. Policy interventions (CRMA strategic projects, new permits) are not modelled — actual 2030 values may deviate significantly.</div>
+      </div></div>`,
+    processing: `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px">
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #38bdf8;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#38bdf8;margin-bottom:4px">Forecast method</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6"><strong style="color:#e2e8f0">Theil-Sen estimator</strong> applied. Median pairwise slope is robust to gallium processing collapse (100%→2%) and cobalt spike in 2022 which would severely bias standard OLS.</div>
+      </div>
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #fbbf24;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#fbbf24;margin-bottom:4px">Outlier handling</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6">Gallium processing fell from 100% (2011–13) to ~0% by 2017 — a structural shift. Theil-Sen captures gradual decline more faithfully than OLS which would overweight early years.</div>
+      </div>
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #94a3b8;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#94a3b8;margin-bottom:4px">Forecast uncertainty</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6">Processing capacity depends on capital investment cycles (5–10 yr). Linear extrapolation may understate step-change improvements if CRMA strategic projects materialise before 2030.</div>
+      </div></div>`,
+    recycling: `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px">
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #38bdf8;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#38bdf8;margin-bottom:4px">Why not OLS</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6">Only <strong style="color:#e2e8f0">4 data points</strong> (2014, 2017, 2020, 2023) — below minimum for reliable OLS. Theil-Sen extrapolation used as indicative estimate only.</div>
+      </div>
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #fbbf24;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#fbbf24;margin-bottom:4px">2030 estimate caveat</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6">Faded bar = linear projection from 4 snapshots. Recycling rates lag technology deployment by 10–15 years — non-linear acceleration is possible post-2025 as early EV fleets reach end-of-life.</div>
+      </div>
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #94a3b8;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#94a3b8;margin-bottom:4px">Data source gap</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6">EC CRM Assessments published every ~3 years only. No annual EOL-RIR series from any EU official source — a known reporting gap acknowledged by EC JRC.</div>
+      </div></div>`,
+    monopoly: `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px">
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #38bdf8;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#38bdf8;margin-bottom:4px">Why not OLS</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6">Only <strong style="color:#e2e8f0">4 data points</strong> (2014–2023). Many minerals show near-flat China dominance (85–95% across all periods) — trend is structural, not cyclical.</div>
+      </div>
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #fbbf24;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#fbbf24;margin-bottom:4px">2030 estimate caveat</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6">Supplier concentration is geopolitically driven. Linear trend cannot capture sudden shifts from export restrictions (e.g. China Ga/Ge ban 2023) or rapid diversification via CRMA partnerships.</div>
+      </div>
+      <div style="padding:10px 12px;background:#0f1e35;border:1px solid #1e3a5f;border-left:3px solid #94a3b8;border-radius:6px">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#94a3b8;margin-bottom:4px">Interpretation note</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6">65% threshold applies per individual mineral, not as a group average. Chart shows illustrative average only — CRMA compliance must be assessed mineral-by-mineral (see Scorecard tab).</div>
+      </div></div>`
+  };
+  document.getElementById('trend-method-note').innerHTML = methodNotes[currentTarget];
+
+  // Legend
+  const legendEl = document.getElementById('trend-legend');
+  const isSnap2 = isSnapTarget;
+  legendEl.innerHTML = [
+    ...Object.entries(GROUP_COLORS).map(([name,col]) =>
+      `<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8"><div style="width:20px;height:2px;background:${col};border-radius:1px"></div>${name}</div>`
+    ),
+    `<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8"><div style="width:20px;height:2px;background:#38bdf888;border-radius:1px;border-top:2px dashed #38bdf888"></div>${isSnap2?'Faded = 2030 est.':'Dashed = forecast'}</div>`,
+    `<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#94a3b8"><div style="width:20px;height:2px;background:#ef444499"></div>Target</div>`
+  ].join('');
+
+  renderGroupSummaryCards(groups, targetVal, isMonopoly);
+}
+
+function renderGroupSummaryCards(groups, targetVal, isMonopoly) {
+  const el = document.getElementById('group-summary-cards');
+  el.innerHTML = Object.entries(groups).map(([name, minerals]) => {
+    const avg = computeGroupAverage(minerals, currentTarget);
+    const lastAvg = avg.filter(v=>v!==null).slice(-1)[0];
+    const s = lastAvg !== undefined ? getStatus(lastAvg, targetVal, isMonopoly) : 'na';
+    const statusColor = s==='pass'?'var(--green)':s==='warn'?'var(--yellow)':s==='fail'?'var(--red)':'var(--muted)';
+    const gap = lastAvg !== undefined ? (isMonopoly ? targetVal - lastAvg : lastAvg - targetVal).toFixed(1) : null;
+    const n = minerals.length;
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#f1f5f9">${name}</div>
+        <div style="width:8px;height:8px;border-radius:50%;background:${GROUP_COLORS[name]}"></div>
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:${statusColor};line-height:1">
+        ${lastAvg !== undefined ? lastAvg.toFixed(1)+'%' : 'N/A'}
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">Latest avg · ${n} minerals</div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:${parseFloat(gap)>=0?'var(--green)':'var(--red)'}">
+        ${gap !== null ? `Gap vs target: ${gap > 0 ? '+' : ''}${gap}pp` : '—'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Supply Chain Profile — grouped view ──────────────────────────────────
+const STRATEGIC_GROUPS = {
+  battery: {
+    label: '🔋 Battery Minerals',
+    desc: 'Critical for EV batteries & energy storage — highest demand growth to 2030',
+    minerals: ['lithium', 'cobalt', 'natural graphite', 'vanadium'],
+    color: '#34d399'
+  },
+  ree: {
+    label: '🧲 REE & Magnets',
+    desc: 'Rare earth elements — essential for wind turbines, EV motors, defence',
+    minerals: ['neodymium', 'dysprosium', 'europium', 'yttrium'],
+    color: '#818cf8'
+  },
+  digital: {
+    label: '💡 Digital & Semiconductors',
+    desc: 'Enabling materials for chips, electronics, photovoltaics',
+    minerals: ['gallium', 'germanium'],
+    color: '#38bdf8'
+  },
+  energy: {
+    label: '⚡ Energy & Industrial',
+    desc: 'Green hydrogen, steel, industrial processes, energy transition',
+    minerals: ['boron', 'phosphorus', 'fluorspar', 'magnesium'],
+    color: '#fbbf24'
+  },
+  pgm: {
+    label: '✦ Platinum Group Metals',
+    desc: 'Fuel cells, catalysts, hydrogen economy',
+    minerals: ['platinum'],
+    color: '#e2e8f0'
+  },
+  other: {
+    label: '◈ Other CRM/SRM',
+    desc: 'Defence, aerospace, speciality applications',
+    minerals: ['tantalum', 'copper'],
+    color: '#94a3b8'
+  }
+};
+
+let currentGroup = 'battery';
+const groupCharts = {};
+
+function setGroup(g, btn) {
+  currentGroup = g;
+  document.querySelectorAll('#group-btns .btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGroupProfile();
+}
+
+function renderGroupProfile() {
+  const grp = STRATEGIC_GROUPS[currentGroup];
+  const minerals = grp.minerals.filter(m => DATA[m]);
+
+  // Info bar
+  document.getElementById('group-title').textContent = grp.label;
+  document.getElementById('group-minerals-list').textContent =
+    `Minerals with data: ${minerals.map(m => m.charAt(0).toUpperCase()+m.slice(1)).join(', ')} · ${grp.desc}`;
+
+  // Mini scores
+  const targets = [
+    {key:'extraction', label:'Extract', val:10, mono:false},
+    {key:'processing', label:'Process', val:40, mono:false},
+    {key:'recycling',  label:'Recycle', val:25, mono:false},
+    {key:'monopoly',   label:'Monopoly',val:65, mono:true}
+  ];
+  const miniEl = document.getElementById('group-mini-scores');
+  miniEl.innerHTML = targets.map(t => {
+    const avg = computeGroupAverage(minerals, t.key);
+    const last = avg.filter(v=>v!==null).slice(-1)[0];
+    const s = last !== undefined ? getStatus(last, t.val, t.mono) : 'na';
+    const c = s==='pass'?'var(--green)':s==='warn'?'var(--yellow)':s==='fail'?'var(--red)':'var(--muted)';
+    return `<div style="text-align:center;padding:6px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;">
+      <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em">${t.label}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:${c}">${last !== undefined ? last.toFixed(1)+'%' : 'N/A'}</div>
+    </div>`;
+  }).join('');
+
+  // Draw 4 charts
+  ['extraction','processing','recycling','monopoly'].forEach(target => {
+    const canvasId = `gc-${target}`;
+    if (groupCharts[canvasId]) { groupCharts[canvasId].destroy(); delete groupCharts[canvasId]; }
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+
+    const isSnap = target === 'recycling' || target === 'monopoly';
+    const isMonopoly = target === 'monopoly';
+    const targetVal = TARGETS[target];
+    const xLabels = isSnap ? SNAP_YEARS : ALL_YEARS_EXT;
+
+    // Build one dataset per mineral + group average
+    const datasets = [];
+    minerals.forEach((m, i) => {
+      const palette = ['#38bdf888','#818cf888','#34d39988','#fbbf2488','#f8717188','#94a3b888'];
+      let vals;
+      if (isSnap) {
+        vals = SNAP_YEARS.map(yr => {
+          const v = DATA[m][target][yr];
+          return (v !== null && v !== undefined) ? v : null;
+        });
+      } else {
+        vals = ALL_YEARS_EXT.map(yr => {
+          const series = DATA[m][target].series;
+          if (!series || !series.years.length) return null;
+          const pos = series.years.indexOf(yr);
+          return pos >= 0 ? series.values[pos] : null;
+        });
+      }
+      const hasAnyData = vals.some(v => v !== null);
+      if (!hasAnyData) return;
+      datasets.push({
+        label: m.charAt(0).toUpperCase()+m.slice(1),
+        data: vals,
+        borderColor: palette[i % palette.length],
+        backgroundColor: palette[i % palette.length],
+        borderWidth: isSnap ? 0 : 1.5,
+        pointRadius: isSnap ? 0 : 2,
+        fill: false,
+        tension: 0.3,
+        type: isSnap ? 'bar' : 'line',
+        spanGaps: true
+      });
+    });
+
+    // Group average line
+    const avgVals = computeGroupAverage(minerals, target);
+    const hasAvg = avgVals.some(v => v !== null);
+    if (hasAvg) {
+      datasets.push({
+        label: 'Group avg',
+        data: avgVals,
+        borderColor: grp.color,
+        backgroundColor: isSnap ? grp.color+'88' : grp.color+'22',
+        borderWidth: isSnap ? 0 : 2.5,
+        pointRadius: isSnap ? 0 : 4,
+        pointBackgroundColor: grp.color,
+        fill: false,
+        tension: 0.3,
+        type: isSnap ? 'bar' : 'line',
+        spanGaps: true,
+        order: 0
+      });
+    }
+
+    // Target line
+    datasets.push({
+      label: `Target (${isMonopoly?'≤':'≥'}${targetVal}%)`,
+      data: xLabels.map(() => targetVal),
+      borderColor: '#ef444488',
+      borderWidth: 1.5,
+      borderDash: [5,4],
+      pointRadius: 0,
+      fill: false,
+      type: 'line',
+      order: -1
+    });
+
+    if (!datasets.length) return;
+
+    groupCharts[canvasId] = new Chart(canvas.getContext('2d'), {
+      type: isSnap ? 'bar' : 'line',
+      data: { labels: xLabels, datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        animation: { duration: 400 },
+        plugins: {
+          legend: {
+            display: true,
+            labels: { color: '#64748b', font: { size: 9, family:'DM Mono' }, boxWidth: 8, padding: 8 }
+          },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toFixed(1)+'%' : 'N/A'}`
+            }
+          }
+        },
+        scales: {
+          x: { grid:{color:'#1f2d45'}, ticks:{color:'#475569',font:{size:9,family:'DM Mono'}} },
+          y: {
+            grid:{color:'#1f2d45'},
+            ticks:{color:'#475569',font:{size:9,family:'DM Mono'},callback:v=>v+'%'},
+            min: 0,
+            max: isMonopoly ? 110 : undefined
+          }
+        }
+      }
+    });
+  });
+}
+
+// Scorecard table
+function renderScorecardTable() {
+  const tbody = document.getElementById('sc-body');
+  const rows = Object.entries(DATA).map(([mineral, d]) => {
+    function cell(val, target, isMonopoly, note) {
+      if (val === null) return `<td><span class="pill pill-na">N/A</span></td>`;
+      const s = getStatus(val, target, isMonopoly);
+      const pillCls = s==='pass'?'pill-pass':s==='warn'?'pill-warn':'pill-fail';
+      const label = s==='pass'?'Pass':'Fail';
+      const gap = isMonopoly ? (target-val).toFixed(1) : (val-target).toFixed(1);
+      return `<td><span class="pill ${pillCls}">${label}</span> <span style="color:var(--muted);font-size:11px">${val}% (${gap>0?'+':''}${gap}pp)</span>${note?`<br><span style="color:#475569;font-size:10px">${note}</span>`:''}</td>`;
+    }
+    const ext = d.extraction;
+    const proc = d.processing;
+    const recLast = Object.entries(d.recycling).filter(([k,v])=>v!==null).sort((a,b)=>b[0]-a[0])[0];
+    const monoLast = Object.entries(d.monopoly).filter(([k,v])=>v!==null).sort((a,b)=>b[0]-a[0])[0];
+    const extNote = ext.type==='zero'?'zero capacity':ext.type==='no_data'?'no data':ext.type==='reliable'?'reliable OLS':'volatile OLS';
+    const procNote = proc.type==='zero'?'zero capacity':proc.type==='no_data'?'no data':proc.type==='reliable'?'reliable OLS':'volatile OLS';
+    return `<tr>
+      <td class="mat-name">${mineral}</td>
+      <td><span class="tag ${d.classification==='SRM'?'tag-srm':'tag-crm'}">${d.classification}</span></td>
+      ${cell(ext.current, 10, false, extNote)}
+      ${cell(proc.current, 40, false, procNote)}
+      ${cell(recLast?parseFloat(recLast[1]):null, 25, false, recLast?`${recLast[0]} snapshot`:null)}
+      ${cell(monoLast?parseFloat(monoLast[1]):null, 65, true, monoLast?`${monoLast[0]} snapshot`:null)}
+      <td style="color:var(--muted)">${d.main_supplier}</td>
+    </tr>`;
+  });
+  tbody.innerHTML = rows.join('');
+}
+
+function switchTab(tab) {
+  ['trend','mineral','scorecard'].forEach(t => {
+    document.getElementById('view-'+t).style.display = 'none';
+    document.querySelectorAll('.tab')[['trend','mineral','scorecard'].indexOf(t)].classList.remove('active');
+  });
+  document.getElementById('view-'+tab).style.display = 'block';
+  document.querySelectorAll('.tab')[['trend','mineral','scorecard'].indexOf(tab)].classList.add('active');
+  if (tab === 'scorecard') renderScorecardTable();
+  if (tab === 'trend') renderTrend();
+  if (tab === 'mineral') renderGroupProfile();
+}
+
+function setTarget(t, btn) {
+  currentTarget = t;
+  document.querySelectorAll('#target-btns .btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTrend();
+}
+
+// Init
+buildScorecard();
+renderTrend();
+</script>
+</body>
+</html>
